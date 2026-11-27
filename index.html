@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<!--
+  index.html  ->  a ESTRUTURA do site (títulos, formulários, botões e seções).
+  O visual fica no style.css e o comportamento (o que acontece ao clicar) no script.js.
+
+  Telas do sistema (cada <section class="tela"> é uma tela):
+    1. Cliente ............ cardápio + comanda (carrinho)
+    2. Pagamento .......... escolha da forma de pagamento
+    3. Comprovante ........ cupom do pagamento + status do pedido
+    4. Login funcionário .. entrar ou cadastrar funcionário
+    5. Login do dono ...... acesso exclusivo do dono / administrador
+    6. Funcionário ........ pedidos para aprovar ou cancelar
+    7. Dono ............... estatísticas de compras, pedidos e estoque
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cardápio interativo: o cliente pede pela mesa, paga pelo celular e acompanha o pedido.">
+  <title>Cardápio Interativo</title>
+
+  <!-- Fontes do Google: Bitter (títulos), Fira Sans (textos) e Anonymous Pro (cupom) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&family=Bitter:wght@500;600;700;800&family=Fira+Sans:wght@400;500;600;700&display=swap">
+
+  <!-- Liga o arquivo de estilos -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Link escondido que aparece ao apertar Tab: ajuda quem navega pelo teclado -->
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- ============ CABEÇALHO + MENU DE PERFIS ============ -->
+  <header class="topo">
+    <button class="marca" type="button" data-tela="cliente" aria-label="Cardápio Interativo, voltar ao cardápio">
+      <!-- Ícone de cloche (a tampa de prato do restaurante), desenhado em SVG -->
+      <svg class="marca-icone" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 23a11 11 0 0 1 22 0Z" fill="currentColor"/>
+        <rect x="3" y="24" width="26" height="3" rx="1.5" fill="currentColor"/>
+        <rect x="14" y="7" width="4" height="4" rx="1" fill="currentColor"/>
+      </svg>
+      <span>Cardápio Interativo</span>
+    </button>
+
+    <!-- data-tela diz para o JavaScript qual área abrir ao clicar -->
+    <nav class="perfis" aria-label="Escolher perfil">
+      <button class="perfil-btn ativo" type="button" data-tela="cliente" aria-current="page">Cliente</button>
+      <button class="perfil-btn" type="button" data-tela="funcionario">
+        Funcionário
+        <svg class="cadeado" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z" fill="currentColor"/></svg>
+      </button>
+      <button class="perfil-btn" type="button" data-tela="dono">
+        Dono
+        <svg class="cadeado" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z" fill="currentColor"/></svg>
+      </button>
+    </nav>
+
+    <!-- Aparece só quando alguém da equipe está logado -->
+    <div id="sessao" class="sessao oculto">
+      <span id="sessao-nome"></span>
+      <button id="btn-sair" class="btn-sair" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- ============ TELA 1: CLIENTE (cardápio + comanda) ============ -->
+    <section id="tela-cliente" class="tela tela-cliente" aria-labelledby="titulo-cardapio">
+
+      <div class="cardapio">
+        <h1 id="titulo-cardapio" class="titulo-tela" tabindex="-1">Cardápio</h1>
+        <p class="subtitulo">Escolha seus pratos, pague pelo celular e acompanhe o pedido daqui da mesa.</p>
+
+        <!-- Botões de categoria (criados pelo JavaScript) -->
+        <div id="filtro-categorias" class="categorias" role="group" aria-label="Filtrar por categoria"></div>
+
+        <!-- Os pratos são criados pelo JavaScript aqui dentro, separados por categoria -->
+        <div id="lista-produtos"></div>
+      </div>
+
+      <!-- Comanda = o carrinho do cliente -->
+      <aside id="comanda" class="comanda" aria-labelledby="titulo-comanda">
+        <div class="comanda-papel">
+          <div class="comanda-cabeca">
+            <h2 id="titulo-comanda">Sua comanda</h2>
+            <button id="btn-fechar-comanda" class="btn-fechar" type="button" aria-label="Fechar comanda">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+
+          <ul id="lista-carrinho" class="comanda-itens"></ul>
+
+          <div class="comanda-total">
+            <span>Total</span>
+            <strong id="total-carrinho">R$ 0,00</strong>
+          </div>
+
+          <!-- novalidate: a validação é feita pelo JavaScript, com mensagens em português -->
+          <form id="form-cliente" novalidate>
+            <div class="campos-linha">
+              <div class="campo">
+                <label for="nome-cliente">Seu nome</label>
+                <input type="text" id="nome-cliente" autocomplete="given-name" placeholder="Ex.: Maria" maxlength="30">
+              </div>
+              <div class="campo campo-mesa">
+                <label for="mesa-cliente">Mesa</label>
+                <input type="number" id="mesa-cliente" min="1" max="50" inputmode="numeric" placeholder="Ex.: 5">
+              </div>
+            </div>
+            <p id="msg-cliente" class="mensagem" role="alert"></p>
+            <button type="submit" id="btn-finalizar" class="btn btn-primario btn-largo">Ir para o pagamento</button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- Barra fixa que aparece só no celular: mostra o total e abre a comanda -->
+      <button id="barra-comanda" class="barra-comanda" type="button" aria-controls="comanda" aria-expanded="false">
+        <span id="barra-qtd" class="barra-qtd">0</span>
+        <span class="barra-texto">Ver comanda</span>
+        <strong id="barra-total">R$ 0,00</strong>
+      </button>
+      <div id="fundo-comanda" class="fundo-escuro"></div>
+    </section>
+
+
+    <!-- ============ TELA 2: PAGAMENTO ============ -->
+    <section id="tela-pagamento" class="tela oculto" aria-labelledby="titulo-pagamento">
+
+      <!-- Etapas do pedido (é uma sequência, por isso é uma lista numerada <ol>) -->
+      <ol class="etapas" aria-label="Etapas do pedido">
+        <li class="feita">Comanda</li>
+        <li class="atual" aria-current="step">Pagamento</li>
+        <li>Comprovante</li>
+      </ol>
+
+      <div class="pagamento-grade">
+        <form id="form-pagamento" class="pagamento-forma">
+          <h1 id="titulo-pagamento" class="titulo-tela" tabindex="-1">Como você quer pagar?</h1>
+
+          <fieldset class="opcoes-pagamento">
+            <legend class="visualmente-oculto">Forma de pagamento</legend>
+
+            <label class="opcao">
+              <input type="radio" name="forma" value="Pix" checked>
+              <svg class="opcao-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3Zm2 2v3h3V5Zm9-2h7v7h-7Zm2 2v3h3V5ZM3 14h7v7H3Zm2 2v3h3v-3Zm9-2h2v2h-2Zm3 0h4v2h-4Zm-3 3h2v4h-2Zm3 1h2v3h-2Zm3 0h1v3h-1Z" fill="currentColor"/></svg>
+              <span class="opcao-nome">Pix</span>
+              <span class="opcao-desc">Aprovação na hora</span>
+            </label>
+
+            <label class="opcao">
+              <input type="radio" name="forma" value="Cartão de crédito">
+              <svg class="opcao-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Zm2 2h16V6H4Zm0 4v6h16v-6Zm2 3h5v2H6Z" fill="currentColor"/></svg>
+              <span class="opcao-nome">Crédito</span>
+              <span class="opcao-desc">Na maquininha</span>
+            </label>
+
+            <label class="opcao">
+              <input type="radio" name="forma" value="Cartão de débito">
+              <svg class="opcao-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Zm2 2h16V6H4Zm0 4v6h16v-6Zm2 3h5v2H6Z" fill="currentColor"/></svg>
+              <span class="opcao-nome">Débito</span>
+              <span class="opcao-desc">Na maquininha</span>
+            </label>
+          </fieldset>
+
+          <!-- Detalhes do Pix (QR code de mentira + código copia e cola) -->
+          <div id="detalhe-pix" class="detalhe-pagamento detalhe-pix">
+            <div id="qr-pix" class="qr" role="img" aria-label="QR code do Pix (demonstração)"></div>
+            <div>
+              <p>Abra o app do seu banco e escaneie o QR code, ou copie o código abaixo.</p>
+              <div class="copia-cola">
+                <code id="codigo-pix"></code>
+                <button type="button" id="btn-copiar" class="btn btn-secundario btn-pequeno">Copiar código</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detalhes do cartão (simulação da maquininha) -->
+          <div id="detalhe-cartao" class="detalhe-pagamento oculto">
+            <p>Um garçom leva a maquininha até a <strong id="mesa-maquininha">sua mesa</strong>. Aproxime ou insira o cartão e depois confirme aqui.</p>
+          </div>
+
+          <p class="dica">Pagamento simulado: nenhum valor é cobrado de verdade.</p>
+          <p id="msg-pagamento" class="mensagem" role="status"></p>
+
+          <div class="botoes">
+            <button type="submit" id="btn-pagar" class="btn btn-primario">Confirmar pagamento</button>
+            <button type="button" id="btn-voltar" class="btn btn-texto">Voltar à comanda</button>
+          </div>
+        </form>
+
+        <aside class="pagamento-resumo" aria-labelledby="titulo-resumo">
+          <h2 id="titulo-resumo">Resumo do pedido</h2>
+          <p id="resumo-cliente" class="resumo-cliente"></p>
+          <ul id="resumo-pagamento" class="resumo-itens"></ul>
+          <div class="comanda-total">
+            <span>Total</span>
+            <strong id="total-pagamento">R$ 0,00</strong>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+
+    <!-- ============ TELA 3: COMPROVANTE ============ -->
+    <section id="tela-comprovante" class="tela oculto" aria-labelledby="titulo-comprovante">
+      <ol class="etapas" aria-label="Etapas do pedido">
+        <li class="feita">Comanda</li>
+        <li class="feita">Pagamento</li>
+        <li class="atual" aria-current="step">Comprovante</li>
+      </ol>
+
+      <div class="comprovante-grade">
+        <div class="comprovante-info">
+          <h1 id="titulo-comprovante" class="titulo-tela" tabindex="-1">Pagamento aprovado</h1>
+          <p>Seu pedido foi enviado para a equipe. Quando um funcionário aprovar, o status muda aqui sozinho.</p>
+
+          <p class="status-ao-vivo">
+            Status do pedido:
+            <span id="status-cliente" class="status status-pendente" aria-live="polite">Pendente</span>
+          </p>
+
+          <div class="botoes">
+            <button type="button" id="btn-novo-pedido" class="btn btn-primario">Fazer novo pedido</button>
+            <button type="button" id="btn-imprimir" class="btn btn-secundario">Imprimir comprovante</button>
+          </div>
+        </div>
+
+        <!-- O cupom de papel (o texto é montado pelo objeto banco no JavaScript) -->
+        <div class="cupom-sombra">
+          <div class="cupom">
+            <pre id="comprovante"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============ TELA 4: LOGIN DO FUNCIONÁRIO ============ -->
+    <section id="tela-login-funcionario" class="tela oculto" aria-labelledby="titulo-login-func">
+      <div class="caixa-login">
+        <h1 id="titulo-login-func" class="titulo-tela" tabindex="-1">Área do funcionário</h1>
+        <p class="subtitulo">Entre para ver e aprovar os pedidos das mesas.</p>
+
+        <!-- Abas: Entrar / Cadastrar -->
+        <div class="abas" role="tablist" aria-label="Acesso do funcionário">
+          <button type="button" role="tab" id="aba-entrar" class="aba" aria-selected="true" aria-controls="painel-entrar">Entrar</button>
+          <button type="button" role="tab" id="aba-cadastrar" class="aba" aria-selected="false" aria-controls="painel-cadastrar" tabindex="-1">Cadastrar funcionário</button>
+        </div>
+
+        <div id="painel-entrar" role="tabpanel" aria-labelledby="aba-entrar">
+          <form id="form-login-func" novalidate>
+            <label for="func-usuario">Usuário</label>
+            <input type="text" id="func-usuario" autocomplete="username" autocapitalize="none">
+
+            <label for="func-senha">Senha</label>
+            <div class="campo-senha">
+              <input type="password" id="func-senha" autocomplete="current-password">
+              <button type="button" class="btn-olho" data-alvo="func-senha" aria-pressed="false">Mostrar</button>
+            </div>
+
+            <p id="msg-login-func" class="mensagem" role="alert"></p>
+            <button type="submit" class="btn btn-primario btn-largo">Entrar</button>
+          </form>
+          <p class="dica">Acesso de teste: usuário <b>func</b>, senha <b>1234</b>.
+            <button type="button" class="link" data-preencher="funcionario">Preencher</button>
+          </p>
+        </div>
+
+        <div id="painel-cadastrar" role="tabpanel" aria-labelledby="aba-cadastrar" hidden>
+          <form id="form-cadastro" novalidate>
+            <label for="cad-nome">Nome completo</label>
+            <input type="text" id="cad-nome" autocomplete="name" maxlength="40">
+
+            <label for="cad-usuario">Usuário</label>
+            <input type="text" id="cad-usuario" autocomplete="off" autocapitalize="none" aria-describedby="ajuda-usuario">
+            <p id="ajuda-usuario" class="ajuda">Sem espaços. Ex.: joao.silva</p>
+
+            <label for="cad-senha">Senha</label>
+            <div class="campo-senha">
+              <input type="password" id="cad-senha" autocomplete="new-password" aria-describedby="ajuda-senha">
+              <button type="button" class="btn-olho" data-alvo="cad-senha" aria-pressed="false">Mostrar</button>
+            </div>
+            <p id="ajuda-senha" class="ajuda">Pelo menos 4 caracteres.</p>
+
+            <p id="msg-cadastro" class="mensagem" role="alert"></p>
+            <button type="submit" class="btn btn-primario btn-largo">Cadastrar funcionário</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============ TELA 5: LOGIN DO DONO / ADM ============ -->
+    <section id="tela-login-dono" class="tela oculto" aria-labelledby="titulo-login-dono">
+      <div class="login-dono">
+
+        <!-- Lado escuro: explica o que tem dentro do painel -->
+        <div class="login-dono-lado">
+          <svg class="login-dono-icone" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M5 23a11 11 0 0 1 22 0Z" fill="currentColor"/>
+            <rect x="3" y="24" width="26" height="3" rx="1.5" fill="currentColor"/>
+            <rect x="14" y="7" width="4" height="4" rx="1" fill="currentColor"/>
+          </svg>
+          <h1 id="titulo-login-dono" class="titulo-tela" tabindex="-1">Painel do dono</h1>
+          <p>Acesso exclusivo do dono e administrador do restaurante.</p>
+          <ul class="login-dono-lista">
+            <li>Faturamento e formas de pagamento</li>
+            <li>Pedidos pendentes, aprovados e cancelados</li>
+            <li>Estoque e preços do cardápio</li>
+            <li>Logins da equipe</li>
+          </ul>
+        </div>
+
+        <!-- Lado claro: o formulário -->
+        <form id="form-login-dono" class="login-dono-form" novalidate>
+          <h2>Entrar como administrador</h2>
+
+          <label for="dono-usuario">Usuário</label>
+          <input type="text" id="dono-usuario" autocomplete="username" autocapitalize="none">
+
+          <label for="dono-senha">Senha</label>
+          <div class="campo-senha">
+            <input type="password" id="dono-senha" autocomplete="current-password">
+            <button type="button" class="btn-olho" data-alvo="dono-senha" aria-pressed="false">Mostrar</button>
+          </div>
+
+          <p id="msg-login-dono" class="mensagem" role="alert"></p>
+          <button type="submit" id="btn-entrar-dono" class="btn btn-escuro btn-largo">Entrar no painel</button>
+
+          <p class="dica">Por segurança, o acesso é bloqueado por 30 segundos depois de 3 senhas erradas.</p>
+          <p class="dica">Acesso de teste: usuário <b>dono</b>, senha <b>admin</b>.
+            <button type="button" class="link" data-preencher="dono">Preencher</button>
+          </p>
+        </form>
+      </div>
+    </section>
+
+
+    <!-- ============ TELA 6: FUNCIONÁRIO (pedidos) ============ -->
+    <section id="tela-funcionario" class="tela oculto" aria-labelledby="titulo-funcionario">
+      <div class="painel-topo">
+        <h1 id="titulo-funcionario" class="titulo-tela" tabindex="-1">Pedidos</h1>
+        <p class="subtitulo">Aprove os pedidos pagos para a cozinha começar a preparar. A lista atualiza sozinha.</p>
+      </div>
+
+      <!-- Filtros por status (os números são preenchidos pelo JavaScript) -->
+      <div id="filtros-pedidos" class="categorias" role="group" aria-label="Filtrar pedidos por status">
+        <button type="button" class="chip" data-filtro="Pendente" aria-pressed="true">Pendentes <span class="chip-num" data-conta="Pendente">0</span></button>
+        <button type="button" class="chip" data-filtro="Aprovado" aria-pressed="false">Aprovados <span class="chip-num" data-conta="Aprovado">0</span></button>
+        <button type="button" class="chip" data-filtro="Cancelado" aria-pressed="false">Cancelados <span class="chip-num" data-conta="Cancelado">0</span></button>
+        <button type="button" class="chip" data-filtro="Todos" aria-pressed="false">Todos <span class="chip-num" data-conta="Todos">0</span></button>
+      </div>
+
+      <div id="lista-pedidos" class="lista-pedidos"></div>
+    </section>
+
+
+    <!-- ============ TELA 7: DONO (estatísticas e estoque) ============ -->
+    <section id="tela-dono" class="tela oculto" aria-labelledby="titulo-dono">
+      <div class="painel-topo">
+        <h1 id="titulo-dono" class="titulo-tela" tabindex="-1">Painel do dono</h1>
+        <p id="dono-saudacao" class="subtitulo"></p>
+      </div>
+
+      <div class="dono-grade">
+        <!-- visualizarEstatisticaCompra() -->
+        <section class="bloco" aria-labelledby="t-compras">
+          <h2 id="t-compras">Compras</h2>
+          <div id="estat-compras"></div>
+        </section>
+
+        <!-- visualizarEstatisticaPedido() -->
+        <section class="bloco" aria-labelledby="t-pedidos">
+          <h2 id="t-pedidos">Pedidos</h2>
+          <div id="estat-pedidos"></div>
+        </section>
+
+        <!-- visualizarEstatisticaEstoque() -->
+        <section class="bloco bloco-largo" aria-labelledby="t-estoque">
+          <h2 id="t-estoque">Estoque e preços</h2>
+          <p class="ajuda">Use + e − para repor o estoque. Para mudar um preço, digite o novo valor e aperte Enter.</p>
+          <div class="tabela-rolagem">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Produto</th>
+                  <th scope="col">Categoria</th>
+                  <th scope="col">Preço (R$)</th>
+                  <th scope="col">Em estoque</th>
+                  <th scope="col">Situação</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-estoque"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Controle dos logins: o dono pode excluir o acesso de um funcionário -->
+        <section class="bloco bloco-equipe" aria-labelledby="t-equipe">
+          <h2 id="t-equipe" tabindex="-1">Equipe</h2>
+          <p class="ajuda">Exclua o login de quem não trabalha mais no restaurante.</p>
+          <ul id="lista-equipe" class="lista-equipe"></ul>
+        </section>
+
+        <section class="bloco bloco-reset" aria-labelledby="t-reset">
+          <h2 id="t-reset">Dados de demonstração</h2>
+          <p>Apaga todos os pedidos e volta o estoque e os preços ao início. Bom para recomeçar a apresentação.</p>
+          <button type="button" id="btn-resetar" class="btn btn-perigo-contorno">Reiniciar dados</button>
+        </section>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <p>Sistema de Cardápio Interativo, projeto de Análise e Projeto de Sistemas e Programação Web.</p>
+    <p>2º ano do Técnico em Informática: Edson Braga, Isaac Moreira, Isaías Costa e Lucas Ribeiro.</p>
+  </footer>
+
+
+  <!-- ============ CAIXA DE CONFIRMAÇÃO (substitui o confirm() do navegador) ============ -->
+  <!-- <dialog> é uma janela nativa do HTML; o JavaScript abre com showModal() -->
+  <dialog id="dialogo" class="dialogo" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-texto">
+    <!-- method="dialog": clicar num botão fecha a janela e guarda o "value" do botão -->
+    <form method="dialog">
+      <h2 id="dialogo-titulo"></h2>
+      <p id="dialogo-texto"></p>
+      <div class="botoes">
+        <button id="dialogo-nao" class="btn btn-secundario" value="nao"></button>
+        <button id="dialogo-sim" class="btn btn-perigo" value="sim"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Avisos rápidos que aparecem e somem (o leitor de tela também lê) -->
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+
+  <!-- O script vem no FIM do body, para o HTML já existir quando o JavaScript rodar -->
+  <script src="script.js"></script>
+</body>
+</html>

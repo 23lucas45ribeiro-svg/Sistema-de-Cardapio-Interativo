@@ -1,0 +1,2032 @@
+/* =====================================================================
+   style.css  ->  a APARÊNCIA do site
+
+   Ideia visual: um cardápio impresso de restaurante.
+     - Os pratos aparecem em lista, com pontinhos ligando o nome ao preço.
+     - O carrinho é uma "comanda" de papel.
+     - O comprovante sai como um cupom de maquininha.
+   As cores são as mesmas da apresentação do diagrama de classes.
+
+   Organização:
+     1. Variáveis (cores, fontes, medidas)
+     2. Base (reset, textos, foco do teclado)
+     3. Componentes reutilizáveis (botões, campos, chips, status)
+     4. Cabeçalho
+     5. Tela do cliente (cardápio + comanda)
+     6. Pagamento e comprovante
+     7. Telas de login
+     8. Tela do funcionário
+     9. Tela do dono
+    10. Diálogo, avisos e rodapé
+    11. Celular, impressão e movimento reduzido
+   ===================================================================== */
+
+
+/* ---------- 1. VARIÁVEIS (mudou aqui, muda no site todo) ---------- */
+:root {
+  /* Cores da identidade do grupo */
+  --grafite: #1f2a30;
+  --grafite-claro: #34444c;
+  --creme: #f4eee1;
+  --papel: #fffaf0;
+  --laranja: #e88d36;
+  --terracota: #b23a22;
+  --terracota-escura: #932d18;
+  --verde: #2e7d4f;
+  --cinza: #5a6469;
+  --linha: #ddd2bc;
+  --pontilhado: #b7aa8f;
+
+  /* Fontes: Bitter (títulos), Fira Sans (textos), Anonymous Pro (cupom) */
+  --fonte-titulo: 'Bitter', Georgia, 'Times New Roman', serif;
+  --fonte-texto: 'Fira Sans', 'Segoe UI', Arial, sans-serif;
+  --fonte-cupom: 'Anonymous Pro', 'Courier New', monospace;
+
+  /* Medidas */
+  --raio: 8px;
+  --sombra-papel: 0 1px 0 rgba(31, 42, 48, 0.05), 0 10px 28px -14px rgba(31, 42, 48, 0.45);
+  --altura-topo: 68px;
+}
+
+
+/* ---------- 2. BASE ---------- */
+
+/* Reset: tira as margens padrão do navegador */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--creme);
+  color: var(--grafite);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-titulo);
+  line-height: 1.15;
+  color: var(--grafite);
+}
+
+h1 {
+  font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.subtitulo {
+  margin-top: 8px;
+  color: var(--cinza);
+  font-size: 1.0625rem;
+  max-width: 52ch;
+}
+
+/* O título de cada tela recebe o foco ao trocar de tela; não precisa de contorno */
+.titulo-tela:focus {
+  outline: none;
+}
+
+/* Classe usada pelo JavaScript para esconder/mostrar coisas */
+.oculto {
+  display: none !important;
+}
+
+/* Esconde da tela, mas o leitor de tela ainda lê */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Contorno visível para quem navega com o teclado (Tab) */
+:focus-visible {
+  outline: 3px solid var(--grafite);
+  outline-offset: 2px;
+}
+
+.topo :focus-visible,
+.login-dono-lado :focus-visible {
+  outline-color: var(--laranja);
+}
+
+/* Link "Pular para o conteúdo": só aparece quando recebe o foco */
+.pular {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  background: var(--laranja);
+  color: var(--grafite);
+  padding: 10px 16px;
+  border-radius: var(--raio);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pular:focus {
+  top: 12px;
+}
+
+
+/* ---------- 3. COMPONENTES REUTILIZÁVEIS ---------- */
+
+/* Botão base */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 2px solid transparent;
+  border-radius: var(--raio);
+  font-family: inherit;
+  font-size: 0.975rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btn-largo {
+  width: 100%;
+}
+
+.btn-pequeno {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+}
+
+.btn-primario {
+  background: var(--terracota);
+  color: #fff;
+}
+
+.btn-primario:hover:not(:disabled) {
+  background: var(--terracota-escura);
+}
+
+.btn-escuro {
+  background: var(--grafite);
+  color: var(--creme);
+}
+
+.btn-escuro:hover:not(:disabled) {
+  background: var(--grafite-claro);
+}
+
+.btn-secundario {
+  background: transparent;
+  color: var(--grafite);
+  border-color: var(--grafite);
+}
+
+.btn-secundario:hover:not(:disabled) {
+  background: var(--grafite);
+  color: var(--creme);
+}
+
+.btn-texto {
+  background: transparent;
+  color: var(--grafite);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.btn-texto:hover {
+  text-decoration-thickness: 2px;
+}
+
+.btn-perigo {
+  background: var(--terracota);
+  color: #fff;
+}
+
+.btn-perigo:hover {
+  background: var(--terracota-escura);
+}
+
+.btn-perigo-contorno {
+  background: transparent;
+  color: var(--terracota);
+  border-color: var(--terracota);
+}
+
+.btn-perigo-contorno:hover {
+  background: var(--terracota);
+  color: #fff;
+}
+
+.btn-ok {
+  background: var(--verde);
+  color: #fff;
+}
+
+.btn-ok:hover {
+  background: #23633e;
+}
+
+/* Bolinha girando (aparece no botão enquanto o pagamento processa) */
+.carregando {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+/* Botão com cara de link (usado no "Preencher") */
+.link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--terracota);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Campos de formulário */
+label {
+  display: block;
+  margin: 16px 0 6px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1.5px solid #b3a88f;
+  border-radius: var(--raio);
+  background: #fff;
+  color: var(--grafite);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+input:focus-visible {
+  outline: 3px solid var(--grafite);
+  outline-offset: 0;
+  border-color: var(--grafite);
+}
+
+/* Campo com erro (o JavaScript coloca aria-invalid="true") */
+input[aria-invalid="true"] {
+  border-color: var(--terracota);
+  background: #fff6f3;
+}
+
+.ajuda {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: var(--cinza);
+}
+
+/* Campo de senha com o botão "Mostrar" dentro */
+.campo-senha {
+  position: relative;
+}
+
+.campo-senha input {
+  padding-right: 92px;
+}
+
+.btn-olho {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 34px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--grafite);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-olho:hover {
+  background: var(--creme);
+}
+
+/* Mensagens de erro (vermelho) e de sucesso (verde) */
+.mensagem {
+  margin-top: 12px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--terracota);
+}
+
+.mensagem:empty {
+  display: none;
+}
+
+.mensagem.sucesso {
+  color: var(--verde);
+}
+
+.dica {
+  margin-top: 14px;
+  color: var(--cinza);
+  font-size: 0.875rem;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Chips: botões arredondados usados como filtro */
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 28px 0 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1.5px solid var(--grafite);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--grafite);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  background: rgba(31, 42, 48, 0.07);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--grafite);
+  color: var(--creme);
+}
+
+.chip-num {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(31, 42, 48, 0.1);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.chip[aria-pressed="true"] .chip-num {
+  background: var(--laranja);
+  color: var(--grafite);
+}
+
+/* Etiquetas de status do pedido */
+.status {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pendente  { background: #fbe1c3; color: #6e3707; }
+.status-aprovado  { background: #d5eadc; color: #1c5634; }
+.status-cancelado { background: #f4d5cd; color: #842815; }
+
+/* Controle de quantidade: [ − ] 2 [ + ] */
+.quantidade {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--terracota);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.quantidade button {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--terracota);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quantidade button:hover:not(:disabled) {
+  background: #f8e6e0;
+}
+
+.quantidade button:disabled {
+  color: #c9b9b2;
+  cursor: not-allowed;
+}
+
+.quantidade output {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.quantidade-mini button {
+  width: 32px;
+  height: 32px;
+  font-size: 1.05rem;
+}
+
+
+/* ---------- 4. CABEÇALHO ---------- */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  min-height: var(--altura-topo);
+  padding: 10px 24px;
+  background: var(--grafite);
+  color: var(--creme);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  color: var(--creme);
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.marca-icone {
+  width: 30px;
+  height: 30px;
+  color: var(--laranja);
+}
+
+/* Menu de perfis com cara de "interruptor" de 3 posições */
+.perfis {
+  display: flex;
+  padding: 4px;
+  border: 1px solid rgba(244, 238, 225, 0.22);
+  border-radius: 999px;
+}
+
+.perfil-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--creme);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.perfil-btn:hover {
+  background: rgba(244, 238, 225, 0.1);
+}
+
+.perfil-btn.ativo {
+  background: var(--laranja);
+  color: var(--grafite);
+  font-weight: 600;
+}
+
+.cadeado {
+  width: 12px;
+  height: 12px;
+  opacity: 0.75;
+}
+
+/* Quem está logado na própria área não precisa ver o cadeado */
+.perfil-btn.liberado .cadeado {
+  display: none;
+}
+
+.sessao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem;
+  color: #c9d1d4;
+}
+
+.btn-sair {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(244, 238, 225, 0.5);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--creme);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-sair:hover {
+  border-color: var(--laranja);
+  color: var(--laranja);
+}
+
+
+/* ---------- 5. TELA DO CLIENTE ---------- */
+
+/* Cardápio à esquerda, comanda à direita */
+.tela-cliente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 56px;
+  align-items: start;
+}
+
+/* min-width: 0 deixa a coluna encolher no celular (senão os chips alargam a página) */
+.cardapio {
+  min-width: 0;
+}
+
+/* Cada categoria é uma seção do cardápio */
+.secao-cardapio {
+  margin-top: 36px;
+}
+
+.secao-cardapio h2 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 1.5rem;
+}
+
+/* Linha que continua depois do nome da categoria */
+.secao-cardapio h2::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--grafite);
+}
+
+.pratos {
+  list-style: none;
+}
+
+/* Um prato do cardápio: [emoji] [nome ...... preço / descrição] [botão] */
+.prato {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 0;
+  border-bottom: 1px dashed var(--linha);
+}
+
+.prato-emoji {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.prato-linha {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.prato-nome {
+  font-size: 1.1875rem;
+}
+
+/* Os pontinhos entre o nome e o preço, como num cardápio impresso */
+.pontilhado {
+  flex: 1;
+  min-width: 24px;
+  border-bottom: 2px dotted var(--pontilhado);
+  transform: translateY(-5px);
+}
+
+.prato-preco {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: var(--terracota);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prato-desc {
+  margin-top: 2px;
+  color: var(--cinza);
+  font-size: 0.9375rem;
+}
+
+.prato-aviso {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #7a4210;
+}
+
+.prato-aviso::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--laranja);
+}
+
+/* Prato sem estoque fica apagado */
+.prato.esgotado .prato-emoji,
+.prato.esgotado .prato-nome,
+.prato.esgotado .prato-preco,
+.prato.esgotado .prato-desc {
+  opacity: 0.5;
+}
+
+.prato.esgotado .prato-aviso {
+  color: var(--cinza);
+}
+
+.prato.esgotado .prato-aviso::before {
+  background: var(--cinza);
+}
+
+.btn-adicionar {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1.5px solid var(--terracota);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--terracota);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-adicionar:hover:not(:disabled) {
+  background: var(--terracota);
+  color: #fff;
+}
+
+.btn-adicionar:disabled {
+  border-color: var(--linha);
+  color: var(--cinza);
+  cursor: not-allowed;
+}
+
+/* ----- Comanda (carrinho) ----- */
+.comanda {
+  position: sticky;
+  top: calc(var(--altura-topo) + 24px);
+  /* drop-shadow segue o recorte do papel (box-shadow não seguiria) */
+  filter: drop-shadow(0 12px 18px rgba(31, 42, 48, 0.18));
+}
+
+.comanda-papel {
+  position: relative;
+  padding: 30px 24px 24px;
+  background: var(--papel);
+  border-radius: 0 0 var(--raio) var(--raio);
+  /* Máscara que recorta "furinhos" na borda de cima, como papel destacado do bloco */
+  -webkit-mask:
+    radial-gradient(6px at 50% 0, #0000 98%, #000) 50% 0 / 18px 51% repeat-x,
+    linear-gradient(#000 0 0) 0 100% / 100% 50% no-repeat;
+  mask:
+    radial-gradient(6px at 50% 0, #0000 98%, #000) 50% 0 / 18px 51% repeat-x,
+    linear-gradient(#000 0 0) 0 100% / 100% 50% no-repeat;
+}
+
+.comanda-cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--grafite);
+}
+
+.btn-fechar {
+  display: none; /* só aparece no celular */
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--grafite);
+  cursor: pointer;
+}
+
+.btn-fechar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.comanda-itens {
+  list-style: none;
+}
+
+.comanda-itens li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--linha);
+}
+
+.item-nome {
+  font-weight: 600;
+}
+
+.item-preco {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+
+.item-unitario {
+  font-size: 0.8125rem;
+  color: var(--cinza);
+}
+
+.comanda-itens li .quantidade {
+  justify-self: end;
+}
+
+.comanda-itens li .item-preco {
+  align-self: end;
+}
+
+/* Comanda vazia */
+.comanda-itens li.vazio {
+  display: block;
+  padding: 28px 4px;
+  border: none;
+  color: var(--cinza);
+  text-align: center;
+}
+
+.vazio strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--grafite);
+  font-family: var(--fonte-titulo);
+  font-size: 1.0625rem;
+}
+
+.comanda-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 16px 0 4px;
+  font-size: 1.0625rem;
+}
+
+.comanda-total strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.campos-linha {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  gap: 12px;
+}
+
+#form-cliente {
+  margin-top: 8px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--linha);
+}
+
+#form-cliente .btn {
+  margin-top: 18px;
+}
+
+/* Barra do celular e fundo escuro: escondidos no computador */
+.barra-comanda,
+.fundo-escuro {
+  display: none;
+}
+
+
+/* ---------- 6. PAGAMENTO E COMPROVANTE ---------- */
+
+/* Etapas: Comanda > Pagamento > Comprovante */
+.etapas {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 36px;
+  list-style: none;
+  counter-reset: etapa;
+}
+
+.etapas li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cinza);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  counter-increment: etapa;
+}
+
+/* Bolinha com o número da etapa */
+.etapas li::before {
+  content: counter(etapa);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cinza);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* Tracinho entre as etapas */
+.etapas li:not(:last-child)::after {
+  content: '';
+  width: 40px;
+  height: 2px;
+  margin-left: 2px;
+  background: var(--linha);
+}
+
+.etapas li.feita {
+  color: var(--grafite);
+}
+
+.etapas li.feita::before {
+  content: '✓';
+  background: var(--grafite);
+  border-color: var(--grafite);
+  color: var(--creme);
+}
+
+.etapas li.feita:not(:last-child)::after {
+  background: var(--grafite);
+}
+
+.etapas li.atual {
+  color: var(--grafite);
+  font-weight: 700;
+}
+
+.etapas li.atual::before {
+  background: var(--terracota);
+  border-color: var(--terracota);
+  color: #fff;
+}
+
+.pagamento-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 48px;
+  align-items: start;
+}
+
+.pagamento-forma h1 {
+  font-size: clamp(1.875rem, 3.5vw, 2.5rem);
+}
+
+/* Opções de pagamento em forma de cartões clicáveis */
+.opcoes-pagamento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+  border: none;
+}
+
+.opcao {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 16px;
+  border: 1.5px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--papel);
+  cursor: pointer;
+  font-weight: 400;
+}
+
+.opcao:hover {
+  border-color: var(--grafite);
+}
+
+.opcao input {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--terracota);
+}
+
+/* :has() = "a opção que TEM o rádio marcado" fica destacada */
+.opcao:has(input:checked) {
+  border-color: var(--terracota);
+  box-shadow: inset 0 0 0 1px var(--terracota);
+  background: #fff;
+}
+
+.opcao:has(input:focus-visible) {
+  outline: 3px solid var(--grafite);
+  outline-offset: 2px;
+}
+
+.opcao-icone {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+  color: var(--grafite);
+}
+
+.opcao-nome {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.opcao-desc {
+  color: var(--cinza);
+  font-size: 0.875rem;
+}
+
+.detalhe-pagamento {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: var(--raio);
+  background: #fff;
+  border: 1px solid var(--linha);
+}
+
+.detalhe-pix {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+/* QR code de mentira: uma grade de quadradinhos pretos e brancos */
+.qr {
+  display: grid;
+  grid-template-columns: repeat(25, 1fr);
+  width: 148px;
+  aspect-ratio: 1;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+}
+
+.qr i {
+  display: block;
+}
+
+.qr i.on {
+  background: var(--grafite);
+}
+
+.copia-cola {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.copia-cola code {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: var(--creme);
+  font-family: var(--fonte-cupom);
+  font-size: 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pagamento-resumo {
+  padding: 24px;
+  border-radius: var(--raio);
+  background: var(--papel);
+  box-shadow: var(--sombra-papel);
+}
+
+.pagamento-resumo h2 {
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--grafite);
+}
+
+.resumo-cliente {
+  margin-top: 12px;
+  color: var(--cinza);
+  font-size: 0.9375rem;
+}
+
+.resumo-itens {
+  list-style: none;
+  margin-top: 8px;
+}
+
+.resumo-itens li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--linha);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----- Comprovante ----- */
+.comprovante-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 56px;
+  align-items: start;
+}
+
+.comprovante-info > p {
+  margin-top: 12px;
+  max-width: 46ch;
+  font-size: 1.0625rem;
+  color: var(--cinza);
+}
+
+.comprovante-info h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+
+.status-ao-vivo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  font-weight: 600;
+}
+
+.status-ao-vivo .status {
+  font-size: 0.9375rem;
+  padding: 5px 14px;
+}
+
+/* O cupom de papel térmico, com bordas recortadas em cima e embaixo */
+.cupom-sombra {
+  filter: drop-shadow(0 14px 20px rgba(31, 42, 48, 0.2));
+}
+
+.cupom {
+  width: 330px;
+  padding: 28px 22px;
+  background: #fffef8;
+  -webkit-mask:
+    radial-gradient(6px at 50% 0, #0000 98%, #000) 50% 0 / 16px 51% repeat-x,
+    radial-gradient(6px at 50% 100%, #0000 98%, #000) 50% 100% / 16px 51% repeat-x;
+  mask:
+    radial-gradient(6px at 50% 0, #0000 98%, #000) 50% 0 / 16px 51% repeat-x,
+    radial-gradient(6px at 50% 100%, #0000 98%, #000) 50% 100% / 16px 51% repeat-x;
+  /* Animação: o cupom "sai da maquininha" de cima para baixo */
+  animation: imprimir 1.4s steps(14) both;
+}
+
+.cupom pre {
+  font-family: var(--fonte-cupom);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #2a2a2a;
+  white-space: pre-wrap;
+}
+
+@keyframes imprimir {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+
+/* ---------- 7. TELAS DE LOGIN ---------- */
+
+/* Login do funcionário: uma caixa clara no centro */
+.caixa-login {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 36px 32px;
+  border-radius: var(--raio);
+  background: var(--papel);
+  box-shadow: var(--sombra-papel);
+}
+
+.caixa-login h1 {
+  font-size: 2rem;
+}
+
+.caixa-login .subtitulo {
+  font-size: 1rem;
+}
+
+/* Abas (Entrar / Cadastrar) */
+.abas {
+  display: flex;
+  gap: 4px;
+  margin: 24px 0 4px;
+  border-bottom: 1.5px solid var(--linha);
+}
+
+.aba {
+  margin-bottom: -1.5px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--cinza);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aba:hover {
+  color: var(--grafite);
+}
+
+.aba[aria-selected="true"] {
+  color: var(--grafite);
+  border-bottom-color: var(--terracota);
+}
+
+#form-login-func .btn,
+#form-cadastro .btn,
+.login-dono-form .btn {
+  margin-top: 22px;
+}
+
+/* Login do dono: duas metades, uma escura e uma clara */
+.login-dono {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 920px;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--sombra-papel);
+}
+
+.login-dono-lado {
+  padding: 48px 40px;
+  background: var(--grafite);
+  color: #d4dadc;
+}
+
+.login-dono-icone {
+  width: 44px;
+  height: 44px;
+  color: var(--laranja);
+}
+
+.login-dono-lado h1 {
+  margin-top: 20px;
+  color: var(--creme);
+  font-size: clamp(2.25rem, 4vw, 3rem);
+}
+
+.login-dono-lado > p {
+  margin-top: 10px;
+  font-size: 1.0625rem;
+}
+
+.login-dono-lista {
+  margin-top: 32px;
+  list-style: none;
+  border-top: 1px solid rgba(244, 238, 225, 0.16);
+}
+
+.login-dono-lista li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(244, 238, 225, 0.16);
+}
+
+.login-dono-lista li::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: var(--laranja);
+  transform: rotate(45deg);
+}
+
+.login-dono-form {
+  padding: 48px 40px;
+  background: var(--papel);
+}
+
+.login-dono-form h2 {
+  margin-bottom: 8px;
+}
+
+
+/* ---------- 8. TELA DO FUNCIONÁRIO ---------- */
+.painel-topo {
+  margin-bottom: 8px;
+}
+
+.lista-pedidos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+/* Cada pedido é um "ticket" de papel */
+.ticket {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: var(--raio);
+  background: var(--papel);
+  box-shadow: var(--sombra-papel);
+  border-top: 5px solid var(--laranja);
+}
+
+.ticket.aprovado  { border-top-color: var(--verde); }
+.ticket.cancelado { border-top-color: var(--terracota); }
+
+.ticket-topo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: start;
+}
+
+/* Número da mesa em destaque: é o que o funcionário mais precisa ver */
+.ticket-mesa {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--raio);
+  background: var(--grafite);
+  color: var(--creme);
+  line-height: 1;
+}
+
+.ticket-mesa span {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #c9d1d4;
+}
+
+.ticket-mesa strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.625rem;
+}
+
+.ticket-quem {
+  font-size: 0.875rem;
+  color: var(--cinza);
+}
+
+.ticket ul {
+  flex: 1;
+  margin: 16px 0;
+  padding: 12px 0;
+  list-style: none;
+  border-top: 1px dashed var(--linha);
+  border-bottom: 1px dashed var(--linha);
+}
+
+.ticket li {
+  padding: 3px 0;
+}
+
+.ticket li b {
+  display: inline-block;
+  min-width: 30px;
+}
+
+.ticket-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.ticket-total strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+}
+
+.ticket-total span {
+  color: var(--cinza);
+  font-size: 0.875rem;
+}
+
+.ticket .botoes {
+  margin-top: 16px;
+}
+
+.ticket .botoes .btn {
+  flex: 1;
+}
+
+/* Mensagem quando a lista está vazia */
+.lista-vazia {
+  grid-column: 1 / -1;
+  padding: 48px 24px;
+  border: 2px dashed var(--linha);
+  border-radius: var(--raio);
+  text-align: center;
+  color: var(--cinza);
+}
+
+.lista-vazia strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--grafite);
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+}
+
+
+/* ---------- 9. TELA DO DONO ---------- */
+/* minmax(0, 1fr): a coluna não estica por causa da tabela larga */
+.dono-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.bloco {
+  padding: 26px;
+  border-radius: var(--raio);
+  background: var(--papel);
+  box-shadow: var(--sombra-papel);
+}
+
+.bloco-largo {
+  grid-column: 1 / -1;
+}
+
+.bloco > h2 {
+  margin-bottom: 18px;
+}
+
+.bloco-largo > h2 {
+  margin-bottom: 4px;
+}
+
+/* Números em faixa, separados por linhas finas */
+.numeros {
+  display: grid;
+  grid-auto-flow: column;   /* todos os números na mesma linha */
+  grid-auto-columns: 1fr;
+  border-top: 2px solid var(--grafite);
+  border-bottom: 1px solid var(--linha);
+}
+
+.numero {
+  padding: 14px 14px 14px 0;
+}
+
+.numero + .numero {
+  padding-left: 14px;
+  border-left: 1px solid var(--linha);
+}
+
+.numero span {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--cinza);
+}
+
+.numero strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.subtitulo-bloco {
+  margin: 22px 0 10px;
+  font-family: var(--fonte-texto);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* Barras horizontais (gráfico simples feito só com CSS) */
+.barras {
+  list-style: none;
+}
+
+.barra {
+  display: grid;
+  grid-template-columns: 130px 1fr 64px;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 0.9375rem;
+}
+
+.barra-trilho {
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: #ece3d0;
+  overflow: hidden;
+}
+
+.barra-cheia {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--laranja);
+}
+
+.barras-escuras .barra-cheia {
+  background: var(--grafite);
+}
+
+.barra-valor {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sem-dados {
+  color: var(--cinza);
+  font-size: 0.9375rem;
+}
+
+/* Tabela de estoque */
+.tabela-rolagem {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--linha);
+  white-space: nowrap;
+}
+
+th {
+  border-bottom: 2px solid var(--grafite);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cinza);
+}
+
+tbody tr:hover {
+  background: rgba(232, 141, 54, 0.07);
+}
+
+.input-preco {
+  width: 96px !important;
+  min-height: 38px !important;
+  padding: 6px 8px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.situacao {
+  font-weight: 600;
+}
+
+.situacao-normal  { color: var(--verde); }
+.situacao-baixo   { color: #7a4210; }
+.situacao-zerado  { color: var(--terracota); }
+
+/* Equipe: nome e usuário à esquerda, botão "Excluir login" à direita */
+.bloco-equipe > h2 {
+  margin-bottom: 4px;
+}
+
+.bloco-equipe > h2:focus {
+  outline: none;
+}
+
+.lista-equipe {
+  list-style: none;
+  margin-top: 8px;
+}
+
+.lista-equipe li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--linha);
+}
+
+.equipe-pessoa {
+  display: grid;
+  min-width: 0;
+}
+
+.equipe-pessoa span {
+  color: var(--cinza);
+  font-size: 0.875rem;
+}
+
+.lista-equipe .btn {
+  flex-shrink: 0;
+}
+
+.lista-equipe li.equipe-vazia {
+  display: block;
+  padding: 20px 0;
+  border: none;
+  color: var(--cinza);
+}
+
+.equipe-vazia strong {
+  display: block;
+  color: var(--grafite);
+}
+
+.bloco-reset p {
+  margin-bottom: 18px;
+  color: var(--cinza);
+}
+
+
+/* ---------- 10. DIÁLOGO, AVISOS E RODAPÉ ---------- */
+.dialogo {
+  margin: auto;
+  max-width: 420px;
+  width: calc(100% - 32px);
+  padding: 28px;
+  border: none;
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--grafite);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.5);
+}
+
+/* Fundo escurecido atrás do diálogo */
+.dialogo::backdrop {
+  background: rgba(31, 42, 48, 0.55);
+}
+
+.dialogo p {
+  margin-top: 10px;
+  color: var(--cinza);
+}
+
+.dialogo .botoes {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+/* Avisos rápidos (toasts) */
+.avisos {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  display: grid;
+  gap: 8px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+}
+
+.aviso {
+  padding: 12px 18px;
+  border-radius: var(--raio);
+  background: var(--grafite);
+  color: var(--creme);
+  font-weight: 500;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.4);
+  animation: aparecer 0.25s ease-out;
+}
+
+.aviso.erro {
+  background: var(--terracota);
+  color: #fff;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.rodape {
+  padding: 28px 24px;
+  border-top: 1px solid var(--linha);
+  text-align: center;
+  color: var(--cinza);
+  font-size: 0.875rem;
+}
+
+
+/* ---------- 11. CELULAR, IMPRESSÃO E MOVIMENTO REDUZIDO ---------- */
+
+/* Tablets e celulares */
+@media (max-width: 900px) {
+  main {
+    padding: 28px 16px 48px;
+  }
+
+  .tela-cliente {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 72px; /* espaço para a barra fixa da comanda */
+  }
+
+  /* A comanda vira uma "gaveta" que sobe do rodapé */
+  .comanda {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 50;
+    max-height: 88vh;
+    overflow-y: auto;
+    filter: none;
+    transform: translateY(105%);
+    transition: transform 0.25s ease-out;
+    visibility: hidden;
+  }
+
+  .comanda-papel {
+    border-radius: 16px 16px 0 0;
+    -webkit-mask: none;
+    mask: none;
+    padding-top: 18px;
+  }
+
+  body.comanda-aberta .comanda {
+    transform: translateY(0);
+    visibility: visible;
+  }
+
+  body.comanda-aberta {
+    overflow: hidden;
+  }
+
+  .btn-fechar {
+    display: grid;
+    place-items: center;
+  }
+
+  /* Barra fixa no rodapé com o total */
+  .barra-comanda {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--terracota);
+    color: #fff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+  }
+
+  .barra-qtd {
+    display: grid;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--terracota);
+    font-size: 0.875rem;
+  }
+
+  .barra-texto {
+    flex: 1;
+    text-align: left;
+  }
+
+  body.comanda-aberta .fundo-escuro {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(31, 42, 48, 0.5);
+  }
+
+  .pagamento-grade,
+  .comprovante-grade {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  /* No celular, o resumo vem antes da forma de pagamento */
+  .pagamento-resumo {
+    order: -1;
+  }
+
+  .cupom-sombra {
+    justify-self: center;
+  }
+
+  .dono-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login-dono {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login-dono-lado,
+  .login-dono-form {
+    padding: 32px 24px;
+  }
+
+  .login-dono-lista {
+    display: none; /* no celular, vai direto ao formulário */
+  }
+}
+
+/* Celulares pequenos */
+@media (max-width: 560px) {
+  .topo {
+    position: static; /* no celular o topo não fica grudado, sobra mais espaço */
+    padding: 10px 16px;
+  }
+
+  .numero strong {
+    font-size: 1.3125rem;
+  }
+
+  /* A tabela de estoque vira uma lista: cada produto ocupa 3 linhas */
+  .tabela-rolagem table,
+  .tabela-rolagem tbody {
+    display: block;
+  }
+
+  .tabela-rolagem thead {
+    display: none;
+  }
+
+  .tabela-rolagem tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .tabela-rolagem td {
+    padding: 0;
+    border: none;
+  }
+
+  .tabela-rolagem td:nth-child(1) { grid-column: 1; grid-row: 1; font-weight: 600; }
+  .tabela-rolagem td:nth-child(5) { grid-column: 2; grid-row: 1; justify-self: end; }
+  .tabela-rolagem td:nth-child(2) { grid-column: 1; grid-row: 2; color: var(--cinza); font-size: 0.875rem; }
+  .tabela-rolagem td:nth-child(3) { grid-column: 1; grid-row: 3; }
+  .tabela-rolagem td:nth-child(4) { grid-column: 2; grid-row: 3; justify-self: end; }
+
+  /* Rótulo escrito antes do campo (no computador ele fica no cabeçalho) */
+  .tabela-rolagem td[data-rotulo]::before {
+    content: attr(data-rotulo);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.8125rem;
+    color: var(--cinza);
+  }
+
+  .marca span {
+    font-size: 1.0625rem;
+  }
+
+  .perfis {
+    width: 100%;
+  }
+
+  .perfil-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 0 10px;
+  }
+
+  .sessao {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Filtros rolam para o lado em vez de quebrar linha */
+  .categorias {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 2px 16px 6px;
+    scrollbar-width: none;
+  }
+
+  .prato {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 4px 14px;
+  }
+
+  .prato-emoji {
+    width: 44px;
+    height: 44px;
+    font-size: 1.375rem;
+    align-self: start;
+  }
+
+  .prato-acao {
+    grid-column: 2;
+    margin-top: 8px;
+  }
+
+  .opcoes-pagamento {
+    grid-template-columns: 1fr;
+  }
+
+  .opcao {
+    grid-template-columns: auto 1fr;
+    column-gap: 12px;
+    align-items: center;
+  }
+
+  .opcao-icone {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  .detalhe-pix {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .cupom {
+    width: min(330px, calc(100vw - 32px));
+  }
+
+  .caixa-login {
+    padding: 28px 20px;
+  }
+
+  .etapas li:not(:last-child)::after {
+    width: 14px;
+  }
+
+  .etapas li {
+    font-size: 0.8125rem;
+    gap: 6px;
+  }
+
+  .barra {
+    grid-template-columns: 96px 1fr 52px;
+  }
+}
+
+/* Telas de toque: botões um pouco maiores */
+@media (pointer: coarse) {
+  .quantidade button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Impressão: só o cupom aparece no papel */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .cupom,
+  .cupom * {
+    visibility: visible;
+  }
+
+  .cupom {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -webkit-mask: none;
+    mask: none;
+    animation: none;
+  }
+}
+
+/* Quem pediu ao sistema "menos animação" não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
